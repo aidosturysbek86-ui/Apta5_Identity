@@ -189,6 +189,22 @@ namespace Apta5_Identity.Controllers
                 return false;
             }
 
+            // --- Файлдың нақты мазмұнын тексеру (Magic Bytes) ---
+            using (var stream = profileImage.OpenReadStream())
+            {
+                var header = new byte[8];
+                stream.Read(header, 0, 8);
+
+                bool isJpeg = header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
+                bool isPng = header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47;
+
+                if (!isJpeg && !isPng)
+                {
+                    ModelState.AddModelError("profileImage", "Файлдың мазмұны жарамды сурет емес (тек нақты JPEG немесе PNG рұқсат етіледі).");
+                    return false;
+                }
+            }
+
             return true;
         }
 
