@@ -25,6 +25,9 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Index">Пайдаланушылар</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Students" asp-action="Index">Студенттер</a>
+                        </li>
 
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {

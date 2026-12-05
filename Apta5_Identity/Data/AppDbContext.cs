@@ -9,5 +9,8 @@ namespace Apta5_Identity.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
+
+        // Осы жолды қосу керек:
+        public DbSet<Student> Students { get; set; }
     }
 }

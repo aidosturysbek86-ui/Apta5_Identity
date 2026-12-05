@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Apta5_Identity.Controllers
 {
@@ -16,11 +17,11 @@ namespace Apta5_Identity.Controllers
             _userManager = userManager;
         }
 
-        // Студенттер тізімін көрсету (Барлық аутентификациядан өткендерге рұқсат)
-        public IActionResult Index()
+        // Студенттер тізімін көрсету (тек Student рөліндегілерді)
+        public async Task<IActionResult> Index()
         {
-            var users = _userManager.Users.ToList();
-            return View(users);
+            var students = await _userManager.GetUsersInRoleAsync("Student");
+            return View(students);
         }
 
         // Пайдаланушыны жою (ТЕК ADMIN рөліне рұқсат)
@@ -29,16 +30,16 @@ namespace Apta5_Identity.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string id)
         {
+            // Өзін-өзі жоюға жол бермеу
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (id == currentUserId)
+            {
+                return BadRequest("Өз аккаунтыңызды жоя алмайсыз.");
+            }
+
             var user = await _userManager.FindByIdAsync(id);
             if (user != null)
             {
-                // Өзін-өзі жоюға тыйым салу (қауіпсіздік үшін)
-                var currentUser = await _userManager.GetUserAsync(User);
-                if (currentUser != null && currentUser.Id == user.Id)
-                {
-                    return BadRequest("Өзіңізді жоя алмайсыз!");
-                }
-
                 await _userManager.DeleteAsync(user);
             }
             return RedirectToAction(nameof(Index));
