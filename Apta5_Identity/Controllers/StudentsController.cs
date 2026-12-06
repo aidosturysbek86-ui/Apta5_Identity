@@ -193,7 +193,7 @@ namespace Apta5_Identity.Controllers
             using (var stream = profileImage.OpenReadStream())
             {
                 var header = new byte[8];
-                stream.Read(header, 0, 8);
+                stream.ReadExactly(header);
 
                 bool isJpeg = header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
                 bool isPng = header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47;

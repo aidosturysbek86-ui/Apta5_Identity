@@ -5,7 +5,9 @@ namespace Apta5_Identity.Data
 {
     public static class DbSeeder
     {
-        public static async Task SeedRolesAndAdminAsync(IServiceProvider serviceProvider)
+        public static async Task SeedRolesAndAdminAsync(
+            IServiceProvider serviceProvider,
+            IConfiguration configuration)
         {
             // Рөлдерді басқару қызметі
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
@@ -26,8 +28,17 @@ namespace Apta5_Identity.Data
                 }
             }
 
-            // 2. Әдепкі Admin пайдаланушысын құру (міндетті емес, бірақ тестілеу үшін керек)
-            var adminEmail = "admin@example.com";
+            // 2. Әдепкі Admin пайдаланушысын құру. Credentials конфигурациядан алынады.
+            var adminEmail = configuration["AdminSettings:Email"];
+            var adminPassword = configuration["AdminSettings:Password"];
+
+            if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
+            {
+                throw new InvalidOperationException(
+                    "AdminSettings:Email and AdminSettings:Password must be configured " +
+                    "with User Secrets or environment variables before seeding the admin account.");
+            }
+
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
             if (adminUser == null)
@@ -41,7 +52,7 @@ namespace Apta5_Identity.Data
                     EmailConfirmed = true
                 };
 
-                var createPowerUser = await userManager.CreateAsync(newAdmin, "Admin123!");
+                var createPowerUser = await userManager.CreateAsync(newAdmin, adminPassword);
                 if (createPowerUser.Succeeded)
                 {
                     // Жаңа пайдаланушыға Admin рөлін беру
